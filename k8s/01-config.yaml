@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: quickpoll-config
+  namespace: quickpoll
+data:
+  DB_HOST: postgres          # Service name of the in-cluster DB (stage 3)
+  DB_PORT: "5432"
+  DB_NAME: quizdb
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: quickpoll-secret
+  namespace: quickpoll
+type: Opaque
+stringData:
+  DB_USER: quizuser
+  DB_PASSWORD: quizpass
+  POSTGRES_USER: quizuser
+  POSTGRES_PASSWORD: quizpass
+  SECRET_KEY: change-me-in-production
