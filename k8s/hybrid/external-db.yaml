@@ -1,0 +1,41 @@
+# Stage 4 - Hybrid: the app runs in Kubernetes, PostgreSQL runs on a VirtualBox VM.
+# A Service WITHOUT a selector + a manual EndpointSlice gives the VM a stable
+# in-cluster DNS name:  vm-postgres.quickpoll.svc.cluster.local
+#
+# >>> Replace 192.168.56.10 with your DB VM IP (output of setup_db_vm.sh) <<<
+apiVersion: v1
+kind: Service
+metadata:
+  name: vm-postgres
+  namespace: quickpoll
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: vm-postgres-1
+  namespace: quickpoll
+  labels:
+    kubernetes.io/service-name: vm-postgres
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.56.10"]
+---
+# Point the app at the VM instead of the in-cluster postgres
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: quickpoll-config
+  namespace: quickpoll
+data:
+  DB_HOST: vm-postgres
+  DB_PORT: "5432"
+  DB_NAME: quizdb
