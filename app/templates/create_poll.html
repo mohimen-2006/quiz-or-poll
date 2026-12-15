@@ -1,16 +1,30 @@
 {% extends "base.html" %}
-{% block title %}New poll{% endblock %}
+{% block title %}New poll / quiz{% endblock %}
 {% block content %}
 <section class="card narrow">
-  <h1>Create a poll</h1>
+  <h1>Create a poll or quiz</h1>
   <form method="post">
+    <label>Type</label>
+    <div class="kind-switch">
+      <label class="option"><input type="radio" name="kind" value="poll" {% if kind != 'quiz' %}checked{% endif %}>
+        <span><strong>Poll</strong> <span class="muted small">— opinion, no right answer</span></span></label>
+      <label class="option"><input type="radio" name="kind" value="quiz" {% if kind == 'quiz' %}checked{% endif %}>
+        <span><strong>Quiz</strong> <span class="muted small">— one correct answer, users get a score</span></span></label>
+    </div>
+
     <label for="question">Question</label>
     <input id="question" name="question" value="{{ question }}">
+
     <label>Options <span class="muted small">(at least 2, empty ones are ignored)</span></label>
+    <p class="muted small quiz-hint">For a quiz, tick the circle next to the correct answer.</p>
     {% for i in range(5) %}
+    <div class="opt-row">
+      <input type="radio" name="correct" value="{{ i }}" title="Correct answer (quiz only)"
+             {% if correct == i %}checked{% endif %}>
       <input name="options" placeholder="Option {{ i + 1 }}" value="{{ options[i] if options|length > i else '' }}">
+    </div>
     {% endfor %}
-    <button class="btn btn-block" type="submit">Create poll</button>
+    <button class="btn btn-block" type="submit">Create</button>
   </form>
 </section>
 {% endblock %}

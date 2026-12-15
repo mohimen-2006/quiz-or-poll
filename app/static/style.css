@@ -63,3 +63,19 @@ input:focus { outline: 2px solid var(--primary); border-color: transparent; }
 .result.mine .fill { background: var(--ok); }
 
 .footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 18px; }
+
+/* ---- v1.1 quiz mode ---- */
+.page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.score { background: var(--card); border: 1px solid var(--border); border-radius: 99px; padding: 6px 16px; }
+.tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+       text-transform: uppercase; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
+.tag-poll { background: #e7f1fb; color: var(--info); }
+.tag-quiz { background: #fff3e0; color: #b35c00; }
+.opt-row { display: flex; gap: 10px; align-items: center; }
+.opt-row input[type=radio] { width: 18px; height: 18px; flex: none; margin-bottom: 6px; }
+.kind-switch .option { margin: 6px 0; }
+.ok { color: var(--ok); font-weight: 600; }
+.result.correct .fill { background: var(--ok); }
+.result.wrong .fill { background: var(--err); }
+.result.mine:not(.correct):not(.wrong) .fill { background: var(--ok); }
+.result.mine.correct .fill, .result.correct .fill { background: var(--ok); }

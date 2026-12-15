@@ -12,7 +12,7 @@
     <nav>
       <a href="{{ url_for('polls.index') }}">Polls</a>
       {% if current_user %}
-        {% if current_user.is_admin %}<a href="{{ url_for('polls.create_poll') }}">+ New poll</a>{% endif %}
+        {% if current_user.is_admin %}<a href="{{ url_for('polls.create_poll') }}">+ New poll / quiz</a>{% endif %}
         <span class="who" data-testid="whoami">{{ current_user.username }}{% if current_user.is_admin %} · admin{% endif %}</span>
         <a class="btn btn-ghost" href="{{ url_for('auth.logout') }}">Log out</a>
       {% else %}
