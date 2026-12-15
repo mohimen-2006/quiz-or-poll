@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Vote{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ poll.question }}</h1>
+  <form method="post">
+    {% for o in poll.options %}
+    <label class="option">
+      <input type="radio" name="option" value="{{ o.id }}">
+      <span>{{ o.text }}</span>
+    </label>
+    {% endfor %}
+    <button class="btn btn-block" type="submit">Submit vote</button>
+  </form>
+</section>
+{% endblock %}

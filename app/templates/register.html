@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create account</h1>
+  <form method="post" novalidate>
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ username or '' }}" autofocus>
+    <label for="password">Password <span class="muted small">(min 6 chars)</span></label>
+    <input id="password" name="password" type="password">
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password">
+    <button class="btn btn-block" type="submit">Sign up</button>
+  </form>
+  <p class="muted small">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

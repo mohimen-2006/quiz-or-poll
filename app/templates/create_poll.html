@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New poll{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create a poll</h1>
+  <form method="post">
+    <label for="question">Question</label>
+    <input id="question" name="question" value="{{ question }}">
+    <label>Options <span class="muted small">(at least 2, empty ones are ignored)</span></label>
+    {% for i in range(5) %}
+      <input name="options" placeholder="Option {{ i + 1 }}" value="{{ options[i] if options|length > i else '' }}">
+    {% endfor %}
+    <button class="btn btn-block" type="submit">Create poll</button>
+  </form>
+</section>
+{% endblock %}
