@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Polls{% endblock %}
+{% block content %}
+<h1>Active polls</h1>
+{% if not polls %}
+  <p class="muted">No polls yet.</p>
+{% endif %}
+<div class="grid">
+  {% for p in polls %}
+  <article class="card poll-card">
+    <h2>{{ p.question }}</h2>
+    <p class="muted small">{{ p.options|length }} options · {{ p.votes|length }} votes</p>
+    <div class="actions">
+      {% if p.id in voted_ids %}
+        <span class="badge">Voted ✓</span>
+      {% else %}
+        <a class="btn" href="{{ url_for('polls.vote', poll_id=p.id) }}">Vote</a>
+      {% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('polls.results', poll_id=p.id) }}">Results</a>
+      {% if current_user and current_user.is_admin %}
+      <form method="post" action="{{ url_for('polls.delete_poll', poll_id=p.id) }}" class="inline">
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
