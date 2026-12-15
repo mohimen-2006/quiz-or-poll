@@ -7,7 +7,7 @@ Run them all with:
 pip install -r requirements.txt
 python -m pytest -v
 ```
-Result of the last run: **29 passed, 0 failed**.
+Result of the last run: **40 passed, 0 failed** (v1.1).
 
 Test data: user `student1 / secret123`, admin `admin / admin123`, 2 seeded polls.
 
@@ -57,6 +57,24 @@ Test data: user `student1 / secret123`, admin `admin / admin123`, 2 seeded polls
 | TC-S11 | Authorization | Normal user | Open `/admin/polls/new` | "Admins only.", redirected | Pass |
 | TC-S12 | Delete cascades | Admin, poll has votes | Delete poll | Poll, its options and votes removed from DB | Pass |
 | TC-S13 | Unknown poll | Logged in | Open `/poll/9999` and its results | HTTP 404 | Pass |
+
+---
+
+## B2. Quiz mode test cases (v1.1) — `tests/test_quiz.py`
+
+| ID | Title | Preconditions | Steps | Expected result | Status |
+|---|---|---|---|---|---|
+| TC-Q01 | Sample quizzes seeded | Fresh DB | Open `/` | 2 cards tagged QUIZ, each with exactly 1 correct option | Pass |
+| TC-Q02 | Correct answer | Logged in | Answer quiz with the right option | "Correct answer! ✅", correct option marked "✓ correct answer" | Pass |
+| TC-Q03 | Wrong answer | Logged in | Answer quiz with a wrong option | "Wrong answer…", my answer bar red, correct one green | Pass |
+| TC-Q04 | Answer key hidden | Logged in, not answered | Open quiz results | Correct answer NOT shown, hint "Answer the quiz to see the correct answer." | Pass |
+| TC-Q05 | Personal score | Logged in | Answer quiz 1 right, quiz 2 wrong, open `/` | "Quiz score: 1 / 2" | Pass |
+| TC-Q06 | Class correct-rate | 4 users | 3 right + 1 wrong | Results: total 4, "75.0% answered correctly" | Pass |
+| TC-Q07 | Admin creates quiz | Admin | Type = Quiz, options 3/4/5, tick "4" | "Quiz created.", stored with `kind='quiz'`, correct = "4" | Pass |
+| TC-Q08 | Quiz without key | Admin | Type = Quiz, no correct ticked | "A quiz needs a correct answer…" (400) | Pass |
+| TC-Q09 | Key on empty option | Admin | Tick the circle of an empty option | Rejected (400) | Pass |
+| TC-Q10 | Poll ignores key | Admin | Type = Poll with a ticked circle | Saved as poll, no correct option | Pass |
+| TC-Q11 | Upgrade v1.0 DB | DB created by v1.0 | Start v1.1 app on it | Columns added, old poll kept as `poll`, 2 quizzes seeded | Pass |
 
 ---
 

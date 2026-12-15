@@ -1,20 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Polls{% endblock %}
+{% block title %}Polls & Quizzes{% endblock %}
 {% block content %}
-<h1>Active polls</h1>
+<div class="page-head">
+  <h1>Polls & quizzes</h1>
+  {% if score %}
+    <div class="score" data-testid="score">Quiz score: <strong>{{ score[0] }} / {{ score[1] }}</strong></div>
+  {% endif %}
+</div>
 {% if not polls %}
   <p class="muted">No polls yet.</p>
 {% endif %}
 <div class="grid">
   {% for p in polls %}
   <article class="card poll-card">
-    <h2>{{ p.question }}</h2>
-    <p class="muted small">{{ p.options|length }} options · {{ p.votes|length }} votes</p>
+    <div>
+      <span class="tag tag-{{ p.kind }}">{{ 'Quiz' if p.is_quiz else 'Poll' }}</span>
+      <h2>{{ p.question }}</h2>
+      <p class="muted small">{{ p.options|length }} options · {{ p.votes|length }} {{ 'answer' if p.is_quiz else 'vote' }}{{ '' if p.votes|length == 1 else 's' }}</p>
+    </div>
     <div class="actions">
       {% if p.id in voted_ids %}
-        <span class="badge">Voted ✓</span>
+        <span class="badge">{{ 'Answered' if p.is_quiz else 'Voted' }} ✓</span>
       {% else %}
-        <a class="btn" href="{{ url_for('polls.vote', poll_id=p.id) }}">Vote</a>
+        <a class="btn" href="{{ url_for('polls.vote', poll_id=p.id) }}">{{ 'Answer' if p.is_quiz else 'Vote' }}</a>
       {% endif %}
       <a class="btn btn-ghost" href="{{ url_for('polls.results', poll_id=p.id) }}">Results</a>
       {% if current_user and current_user.is_admin %}

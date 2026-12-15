@@ -2,17 +2,30 @@
 {% block title %}Results{% endblock %}
 {% block content %}
 <section class="card narrow">
+  <span class="tag tag-{{ poll.kind }}">{{ 'Quiz' if poll.is_quiz else 'Poll' }}</span>
   <h1>{{ poll.question }}</h1>
-  <p class="muted"><strong data-testid="total">{{ total }}</strong> total vote{{ '' if total == 1 else 's' }}</p>
+  <p class="muted"><strong data-testid="total">{{ total }}</strong> total {{ 'answer' if poll.is_quiz else 'vote' }}{{ '' if total == 1 else 's' }}
+  {% if poll.is_quiz and total %}
+    · <strong data-testid="correct-rate">{{ (poll.correct_count() * 100 / total)|round(1) }}%</strong> answered correctly
+  {% endif %}
+  </p>
+
+  {% set reveal = poll.is_quiz and (my_vote or (current_user and current_user.is_admin)) %}
   {% for opt, count, pct in rows %}
-  <div class="result {% if opt.id == my_vote %}mine{% endif %}">
+  <div class="result {% if opt.id == my_vote %}mine{% endif %} {% if reveal and opt.is_correct %}correct{% endif %} {% if poll.is_quiz and opt.id == my_vote and not opt.is_correct %}wrong{% endif %}">
     <div class="result-head">
-      <span>{{ opt.text }}{% if opt.id == my_vote %} <em class="small">(your vote)</em>{% endif %}</span>
+      <span>{{ opt.text }}
+        {% if reveal and opt.is_correct %} <em class="small ok">✓ correct answer</em>{% endif %}
+        {% if opt.id == my_vote %} <em class="small">(your {{ 'answer' if poll.is_quiz else 'vote' }})</em>{% endif %}
+      </span>
       <span class="num">{{ count }} · {{ pct }}%</span>
     </div>
     <div class="bar"><div class="fill" style="width: {{ pct }}%"></div></div>
   </div>
   {% endfor %}
-  <p><a href="{{ url_for('polls.index') }}">← Back to polls</a></p>
+  {% if poll.is_quiz and not reveal %}
+    <p class="muted small">Answer the quiz to see the correct answer.</p>
+  {% endif %}
+  <p><a href="{{ url_for('polls.index') }}">← Back</a></p>
 </section>
 {% endblock %}

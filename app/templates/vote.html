@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Vote{% endblock %}
+{% block title %}{{ 'Quiz' if poll.is_quiz else 'Vote' }}{% endblock %}
 {% block content %}
 <section class="card narrow">
+  <span class="tag tag-{{ poll.kind }}">{{ 'Quiz' if poll.is_quiz else 'Poll' }}</span>
   <h1>{{ poll.question }}</h1>
+  {% if poll.is_quiz %}<p class="muted small">Pick the correct answer. You get one try.</p>{% endif %}
   <form method="post">
     {% for o in poll.options %}
     <label class="option">
@@ -10,7 +12,7 @@
       <span>{{ o.text }}</span>
     </label>
     {% endfor %}
-    <button class="btn btn-block" type="submit">Submit vote</button>
+    <button class="btn btn-block" type="submit">{{ 'Submit answer' if poll.is_quiz else 'Submit vote' }}</button>
   </form>
 </section>
 {% endblock %}

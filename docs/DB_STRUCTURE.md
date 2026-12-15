@@ -42,6 +42,7 @@ erDiagram
     POLLS {
         int id PK
         varchar question
+        varchar kind
         int created_by FK
         boolean is_active
         timestamptz created_at
@@ -50,6 +51,7 @@ erDiagram
         int id PK
         int poll_id FK
         varchar text
+        boolean is_correct
     }
     VOTES {
         int id PK
@@ -76,6 +78,7 @@ erDiagram
 |---|---|---|---|
 | id | SERIAL | PK | Poll id |
 | question | VARCHAR(255) | NOT NULL | Poll question |
+| kind | VARCHAR(10) | NOT NULL, default 'poll' | `poll` (opinion) or `quiz` (has a correct answer) — v1.1 |
 | created_by | INTEGER | FK → users.id | Admin who created it |
 | is_active | BOOLEAN | NOT NULL, default TRUE | Only active polls appear on the home page |
 | created_at | TIMESTAMPTZ | NOT NULL | Creation time |
@@ -86,6 +89,7 @@ erDiagram
 | id | SERIAL | PK | Option id |
 | poll_id | INTEGER | FK → polls.id ON DELETE CASCADE | Parent poll |
 | text | VARCHAR(150) | NOT NULL | Option label |
+| is_correct | BOOLEAN | NOT NULL, default FALSE | Quiz answer key: exactly one TRUE per quiz, all FALSE for a poll — v1.1 |
 
 ### votes
 | Column | Type | Constraints | Description |
@@ -121,10 +125,31 @@ GROUP BY o.id, o.text
 ORDER BY o.id;
 ```
 
+## 6b. Quiz score query (v1.1)
+```sql
+SELECT SUM(CASE WHEN o.is_correct THEN 1 ELSE 0 END) AS correct,
+       COUNT(*)                                       AS answered
+FROM votes v
+JOIN polls   p ON p.id = v.poll_id
+JOIN options o ON o.id = v.option_id
+WHERE p.kind = 'quiz' AND v.user_id = :user_id;
+```
+The score is computed from `votes` + `options.is_correct`, so no extra table is needed (still 3NF).
+
+## 6c. Schema migration v1.0 → v1.1
+`db.create_all()` only creates missing *tables*, never new *columns*. `migrate_schema()` in `app/__init__.py`
+checks the live columns with SQLAlchemy `inspect()` and runs, only if missing:
+```sql
+ALTER TABLE polls   ADD COLUMN kind       VARCHAR(10) NOT NULL DEFAULT 'poll';
+ALTER TABLE options ADD COLUMN is_correct BOOLEAN     NOT NULL DEFAULT FALSE;
+```
+Existing rows become normal polls. It is safe to run on every start and from several replicas.
+
 ## 7. Seed data
 On first start the app creates:
 - admin user `admin / admin123` (override with `ADMIN_USERNAME`, `ADMIN_PASSWORD`)
 - 2 sample polls: "Which deployment method do you prefer?" and "Best database for small web apps?"
+- 2 sample quizzes (v1.1): Kubernetes Deployment question and Docker Volume question
 
 ## 8. Useful DB commands
 ```bash

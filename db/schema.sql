@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS polls (
     id          SERIAL PRIMARY KEY,
     question    VARCHAR(255) NOT NULL,
+    kind        VARCHAR(10)  NOT NULL DEFAULT 'poll',   -- 'poll' | 'quiz'  (v1.1)
     created_by  INTEGER      REFERENCES users(id),
     is_active   BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
@@ -21,7 +22,8 @@ CREATE TABLE IF NOT EXISTS polls (
 CREATE TABLE IF NOT EXISTS options (
     id       SERIAL PRIMARY KEY,
     poll_id  INTEGER      NOT NULL REFERENCES polls(id) ON DELETE CASCADE,
-    text     VARCHAR(150) NOT NULL
+    text     VARCHAR(150) NOT NULL,
+    is_correct BOOLEAN    NOT NULL DEFAULT FALSE         -- quiz answer key (v1.1)
 );
 
 CREATE TABLE IF NOT EXISTS votes (
@@ -43,3 +45,12 @@ CREATE INDEX IF NOT EXISTS idx_votes_option ON votes(option_id);
 -- FROM options o LEFT JOIN votes v ON v.option_id = o.id
 -- WHERE o.poll_id = 1
 -- GROUP BY o.id, o.text ORDER BY o.id;
+
+-- Upgrade a v1.0 database by hand (the app also does this automatically on start):
+-- ALTER TABLE polls   ADD COLUMN IF NOT EXISTS kind VARCHAR(10) NOT NULL DEFAULT 'poll';
+-- ALTER TABLE options ADD COLUMN IF NOT EXISTS is_correct BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Quiz score of one user:
+-- SELECT SUM(CASE WHEN o.is_correct THEN 1 ELSE 0 END) AS correct, COUNT(*) AS answered
+-- FROM votes v JOIN polls p ON p.id = v.poll_id JOIN options o ON o.id = v.option_id
+-- WHERE p.kind = 'quiz' AND v.user_id = :user_id;

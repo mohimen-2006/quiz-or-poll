@@ -31,6 +31,7 @@ class Poll(db.Model):
     __tablename__ = "polls"
     id = db.Column(db.Integer, primary_key=True)
     question = db.Column(db.String(255), nullable=False)
+    kind = db.Column(db.String(10), default="poll", nullable=False)  # "poll" | "quiz"
     created_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
@@ -38,6 +39,19 @@ class Poll(db.Model):
     options = db.relationship("Option", back_populates="poll", cascade="all, delete-orphan",
                               order_by="Option.id")
     votes = db.relationship("Vote", back_populates="poll", cascade="all, delete-orphan")
+
+    @property
+    def is_quiz(self) -> bool:
+        return self.kind == "quiz"
+
+    @property
+    def correct_option(self):
+        return next((o for o in self.options if o.is_correct), None)
+
+    def correct_count(self) -> int:
+        """Quiz only: how many voters chose the correct answer."""
+        c = self.correct_option
+        return len(c.votes) if c else 0
 
     def results(self):
         """Return list of (option, count, percent) and total votes."""
@@ -55,6 +69,7 @@ class Option(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     poll_id = db.Column(db.Integer, db.ForeignKey("polls.id", ondelete="CASCADE"), nullable=False)
     text = db.Column(db.String(150), nullable=False)
+    is_correct = db.Column(db.Boolean, default=False, nullable=False)  # quiz answer key
 
     poll = db.relationship("Poll", back_populates="options")
     votes = db.relationship("Vote", back_populates="option", cascade="all, delete-orphan")

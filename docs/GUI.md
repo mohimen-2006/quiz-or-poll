@@ -7,10 +7,10 @@ and the same image works on VM, Docker and Kubernetes.
 |---|---|---|---|
 | `login.html` | `/login` | everyone | Log in form |
 | `register.html` | `/register` | everyone | Create account |
-| `index.html` | `/` | everyone | List of active polls (Vote / Results / Delete for admin) |
+| `index.html` | `/` | everyone | Polls & quizzes with POLL / QUIZ tags, personal **quiz score** |
 | `vote.html` | `/poll/<id>` | logged-in users | Choose one option (radio buttons) |
-| `results.html` | `/poll/<id>/results` | everyone | Aggregated results: count + % + bar per option, your vote in green |
-| `create_poll.html` | `/admin/polls/new` | admin | Question + up to 5 options |
+| `results.html` | `/poll/<id>/results` | everyone | Aggregated results: count + % + bar. Quiz: % answered correctly, correct answer in green, your wrong answer in red (key hidden until you answer) |
+| `create_poll.html` | `/admin/polls/new` | admin | Choose **Poll or Quiz**, question, up to 5 options, tick the correct one for a quiz |
 | `base.html` | — | — | Shared layout: top bar, flash messages, footer |
 
 **Design notes**
@@ -25,7 +25,8 @@ and the same image works on VM, Docker and Kubernetes.
 | Login ![](screenshots/01_login.png) | Login error ![](screenshots/02_login_error.png) |
 | Register ![](screenshots/03_register.png) | Polls list ![](screenshots/04_polls_list.png) |
 | Vote ![](screenshots/05_vote.png) | Results ![](screenshots/06_results.png) |
-| Admin – create poll ![](screenshots/07_admin_create_poll.png) | |
+| Admin – create poll / quiz ![](screenshots/07_admin_create_poll.png) | Quiz question ![](screenshots/08_quiz_answer.png) |
+| Quiz – wrong answer ![](screenshots/09_quiz_wrong.png) | Quiz – correct answer ![](screenshots/10_quiz_correct.png) |
 
 ## Navigation flow
 
