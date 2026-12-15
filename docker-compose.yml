@@ -22,7 +22,7 @@ services:
 
   web:
     build: .
-    image: quickpoll:1.0
+    image: quickpoll:1.1
     container_name: quiz-web
     environment:
       DB_HOST: db            # service name = DNS name on the shared network

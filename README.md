@@ -1,4 +1,4 @@
-# QuickPoll — Quiz / Poll Web App
+# QuickPoll — Quiz / Poll Web App (v1.1)
 
 A lightweight web app where users log in, answer short polls and see aggregated results,
 deployed in 4 stages: **VM → Docker → Kubernetes → Hybrid**.
@@ -7,9 +7,10 @@ deployed in 4 stages: **VM → Docker → Kubernetes → Hybrid**.
 
 ## Features
 - Register / log in / log out (hashed passwords, protected routes)
-- Vote once per poll (enforced by a DB UNIQUE constraint)
+- Two question types: **Poll** (opinion) and **Quiz** (one correct answer, instant feedback, personal score)
+- Vote once per poll/quiz (enforced by a DB UNIQUE constraint)
 - Live aggregated results: count, percentage, bar chart
-- Admin: create and delete polls
+- Admin: create polls or quizzes, delete them
 - `/healthz` endpoint (app + DB) for Kubernetes probes
 - Footer shows which host/pod served the request (to demo load balancing)
 
@@ -24,7 +25,7 @@ quiz-poll-app/
 │   ├── polls.py            # list, vote, results, admin
 │   ├── templates/          # GUI (Jinja2)
 │   └── static/style.css
-├── tests/                  # 29 pytest tests (login + system)
+├── tests/                  # 40 pytest tests (login + system + quiz)
 ├── db/schema.sql           # PostgreSQL schema
 ├── deploy/vm/              # Stage 1 + Stage 4 DB VM scripts, nginx, systemd
 ├── Dockerfile
@@ -45,7 +46,7 @@ quiz-poll-app/
 ```bash
 pip install -r requirements.txt
 python wsgi.py                 # http://localhost:5000  — admin / admin123
-python -m pytest -v            # 29 passed
+python -m pytest -v            # 40 passed
 docker compose up -d --build   # http://localhost:8080
 ```
 See **docs/DEPLOYMENT.md** for the VM, Kubernetes and Hybrid stages.
