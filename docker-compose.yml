@@ -1,0 +1,46 @@
+# Stage 2 - Containers: app + PostgreSQL on a shared network with a persistent volume.
+#   docker compose up -d --build
+#   open http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: quiz-db
+    environment:
+      POSTGRES_DB: quizdb
+      POSTGRES_USER: quizuser
+      POSTGRES_PASSWORD: quizpass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks: [quiznet]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizuser -d quizdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build: .
+    image: quickpoll:1.0
+    container_name: quiz-web
+    environment:
+      DB_HOST: db            # service name = DNS name on the shared network
+      DB_NAME: quizdb
+      DB_USER: quizuser
+      DB_PASSWORD: quizpass
+      SECRET_KEY: change-me-in-production
+    ports:
+      - "8080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [quiznet]
+    restart: unless-stopped
+
+networks:
+  quiznet:
+    driver: bridge
+
+volumes:
+  pgdata:

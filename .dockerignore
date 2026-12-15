@@ -1,0 +1,11 @@
+.git
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+*.db
+tests/
+docs/
+k8s/
+deploy/
