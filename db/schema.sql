@@ -35,6 +35,12 @@ CREATE TABLE IF NOT EXISTS votes (
     CONSTRAINT uq_one_vote_per_poll UNIQUE (user_id, poll_id)
 );
 
+-- v1.2: remembers which sample-question batches were already seeded
+CREATE TABLE IF NOT EXISTS seed_batches (
+    name        VARCHAR(50) PRIMARY KEY,
+    applied_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_options_poll ON options(poll_id);
 CREATE INDEX IF NOT EXISTS idx_votes_poll   ON votes(poll_id);
 CREATE INDEX IF NOT EXISTS idx_votes_option ON votes(option_id);
@@ -54,3 +60,9 @@ CREATE INDEX IF NOT EXISTS idx_votes_option ON votes(option_id);
 -- SELECT SUM(CASE WHEN o.is_correct THEN 1 ELSE 0 END) AS correct, COUNT(*) AS answered
 -- FROM votes v JOIN polls p ON p.id = v.poll_id JOIN options o ON o.id = v.option_id
 -- WHERE p.kind = 'quiz' AND v.user_id = :user_id;
+
+-- Leaderboard (v1.2):
+-- SELECT u.username, SUM(CASE WHEN o.is_correct THEN 1 ELSE 0 END) AS correct, COUNT(*) AS answered
+-- FROM votes v JOIN users u ON u.id = v.user_id JOIN polls p ON p.id = v.poll_id
+-- JOIN options o ON o.id = v.option_id
+-- WHERE p.kind = 'quiz' GROUP BY u.username ORDER BY correct DESC, answered ASC;

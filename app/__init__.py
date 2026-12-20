@@ -5,7 +5,8 @@ from flask import Flask, g, session
 from sqlalchemy import inspect, text
 
 from .config import Config
-from .models import Option, Poll, User, db
+from .models import Option, Poll, SeedBatch, User, db
+from . import seed_data
 
 
 def create_app(config_overrides: dict | None = None) -> Flask:
@@ -71,7 +72,7 @@ def migrate_schema(app: Flask) -> None:
 
 
 def init_db(app: Flask, retries: int = 10, delay: float = 3.0) -> None:
-    """Create tables and seed an admin + sample poll. Retries while DB starts."""
+    """Create tables and seed an admin + sample polls/quizzes. Retries while DB starts."""
     for attempt in range(1, retries + 1):
         try:
             db.create_all()
@@ -91,32 +92,38 @@ def init_db(app: Flask, retries: int = 10, delay: float = 3.0) -> None:
             db.session.add(admin)
             db.session.commit()
 
+        admin = User.query.filter_by(is_admin=True).first()
+        admin_id = admin.id if admin else None
+
         if Poll.query.count() == 0:
-            admin = User.query.filter_by(is_admin=True).first()
-            samples = [
-                ("Which deployment method do you prefer?",
-                 ["Virtual Machine", "Docker", "Kubernetes", "Hybrid"]),
-                ("Best database for small web apps?", ["SQLite", "PostgreSQL", "MySQL"]),
-            ]
-            for q, opts in samples:
-                poll = Poll(question=q, created_by=admin.id if admin else None)
-                poll.options = [Option(text=o) for o in opts]
-                db.session.add(poll)
+            for q, opts in seed_data.BASE_POLLS:
+                _add_poll(q, opts, admin_id)
             db.session.commit()
 
         if Poll.query.filter_by(kind="quiz").count() == 0:
-            admin = User.query.filter_by(is_admin=True).first()
-            quizzes = [
-                ("Which Kubernetes object keeps a fixed number of pod replicas running?",
-                 ["Service", "Deployment", "ConfigMap", "Secret"], 1),
-                ("Which Docker feature keeps database data after a container is removed?",
-                 ["Network", "Image", "Volume", "Port mapping"], 2),
-            ]
-            for q, opts, correct in quizzes:
-                quiz = Poll(question=q, kind="quiz", created_by=admin.id if admin else None)
-                quiz.options = [Option(text=o, is_correct=(i == correct)) for i, o in enumerate(opts)]
-                db.session.add(quiz)
+            for q, opts, correct in seed_data.BASE_QUIZZES:
+                _add_poll(q, opts, admin_id, correct=correct)
+            db.session.commit()
+
+        # v1.2: more polls & quizzes, added once (also to an existing v1.1 DB)
+        if db.session.get(SeedBatch, seed_data.V12_BATCH) is None:
+            existing = {p.question for p in Poll.query.all()}
+            for q, opts in seed_data.V12_POLLS:
+                if q not in existing:
+                    _add_poll(q, opts, admin_id)
+            for q, opts, correct in seed_data.V12_QUIZZES:
+                if q not in existing:
+                    _add_poll(q, opts, admin_id, correct=correct)
+            db.session.add(SeedBatch(name=seed_data.V12_BATCH))
             db.session.commit()
     except Exception:
         # several replicas may seed at the same time -> ignore duplicate errors
         db.session.rollback()
+
+
+def _add_poll(question, options, admin_id, correct=None):
+    """Add one poll (correct=None) or quiz (correct=index of the right option)."""
+    kind = "poll" if correct is None else "quiz"
+    poll = Poll(question=question, kind=kind, created_by=admin_id)
+    poll.options = [Option(text=o, is_correct=(i == correct)) for i, o in enumerate(options)]
+    db.session.add(poll)

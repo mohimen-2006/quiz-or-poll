@@ -1,0 +1,21 @@
+{# one poll/quiz card - used by Home, Polls and Quizzes pages #}
+<article class="card poll-card">
+  <div>
+    <span class="tag tag-{{ p.kind }}">{{ 'Quiz' if p.is_quiz else 'Poll' }}</span>
+    <h2>{{ p.question }}</h2>
+    <p class="muted small">{{ p.options|length }} options · {{ p.votes|length }} {{ 'answer' if p.is_quiz else 'vote' }}{{ '' if p.votes|length == 1 else 's' }}</p>
+  </div>
+  <div class="actions">
+    {% if p.id in voted_ids %}
+      <span class="badge">{{ 'Answered' if p.is_quiz else 'Voted' }} ✓</span>
+    {% else %}
+      <a class="btn" href="{{ url_for('polls.vote', poll_id=p.id) }}">{{ 'Answer' if p.is_quiz else 'Vote' }}</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('polls.results', poll_id=p.id) }}">Results</a>
+    {% if current_user and current_user.is_admin %}
+    <form method="post" action="{{ url_for('polls.delete_poll', poll_id=p.id) }}" class="inline">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</article>

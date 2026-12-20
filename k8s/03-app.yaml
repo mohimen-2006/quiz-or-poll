@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: quickpoll:1.1
+          image: quickpoll:1.2
           imagePullPolicy: IfNotPresent   # image is built inside Minikube's docker
           ports: [{ containerPort: 8000 }]
           envFrom:
@@ -46,4 +46,4 @@ spec:
   ports:
     - port: 80
       targetPort: 8000
-      nodePort: 30080
+      nodePort: 30090

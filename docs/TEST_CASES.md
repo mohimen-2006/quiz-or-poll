@@ -7,9 +7,9 @@ Run them all with:
 pip install -r requirements.txt
 python -m pytest -v
 ```
-Result of the last run: **40 passed, 0 failed** (v1.1).
+Result of the last run: **52 passed, 0 failed** (v1.2).
 
-Test data: user `student1 / secret123`, admin `admin / admin123`, 2 seeded polls.
+Test data: user `student1 / secret123`, admin `admin / admin123`, 12 seeded polls + 16 seeded quizzes (v1.2).
 
 ---
 
@@ -64,7 +64,7 @@ Test data: user `student1 / secret123`, admin `admin / admin123`, 2 seeded polls
 
 | ID | Title | Preconditions | Steps | Expected result | Status |
 |---|---|---|---|---|---|
-| TC-Q01 | Sample quizzes seeded | Fresh DB | Open `/` | 2 cards tagged QUIZ, each with exactly 1 correct option | Pass |
+| TC-Q01 | Sample quizzes seeded | Fresh DB | Open `/` | 16 cards tagged QUIZ (v1.2), each with exactly 1 correct option | Pass |
 | TC-Q02 | Correct answer | Logged in | Answer quiz with the right option | "Correct answer! ✅", correct option marked "✓ correct answer" | Pass |
 | TC-Q03 | Wrong answer | Logged in | Answer quiz with a wrong option | "Wrong answer…", my answer bar red, correct one green | Pass |
 | TC-Q04 | Answer key hidden | Logged in, not answered | Open quiz results | Correct answer NOT shown, hint "Answer the quiz to see the correct answer." | Pass |
@@ -74,7 +74,24 @@ Test data: user `student1 / secret123`, admin `admin / admin123`, 2 seeded polls
 | TC-Q08 | Quiz without key | Admin | Type = Quiz, no correct ticked | "A quiz needs a correct answer…" (400) | Pass |
 | TC-Q09 | Key on empty option | Admin | Tick the circle of an empty option | Rejected (400) | Pass |
 | TC-Q10 | Poll ignores key | Admin | Type = Poll with a ticked circle | Saved as poll, no correct option | Pass |
-| TC-Q11 | Upgrade v1.0 DB | DB created by v1.0 | Start v1.1 app on it | Columns added, old poll kept as `poll`, 2 quizzes seeded | Pass |
+| TC-Q11 | Upgrade v1.0 DB | DB created by v1.0 | Start app on it | Columns added, old poll kept as `poll`, 16 quizzes + 10 new polls seeded | Pass |
+
+## B3. New pages test cases (v1.2) — `tests/test_pages.py`
+
+| ID | Title | Preconditions | Steps | Expected result | Status |
+|---|---|---|---|---|---|
+| TC-P01 | More questions seeded | Fresh DB | Count polls / quizzes | 12 polls, 16 quizzes, each quiz has exactly 1 correct option, batch recorded | Pass |
+| TC-P02 | Polls page | — | Open `/polls` | 12 polls, only POLL tags | Pass |
+| TC-P03 | Quizzes page (guest) | Not logged in | Open `/quizzes` | 16 quizzes, only QUIZ tags, "Log in to answer…" | Pass |
+| TC-P04 | Quiz progress | Logged in | Answer 2 quizzes (1 right, 1 wrong) | "2 / 16" answered, 1 correct, button changes Start → Continue | Pass |
+| TC-P05 | Empty leaderboard | No quiz answers | Open `/leaderboard` | "No one has answered a quiz yet" | Pass |
+| TC-P06 | Leaderboard order | 2 users | student1 1 right, student2 2 right | student2 listed above student1, "(you)" shown | Pass |
+| TC-P07 | My answers needs login | Not logged in | Open `/me` | Redirect to `/login` | Pass |
+| TC-P08 | My answers history | Logged in | Answer 1 quiz wrong + 1 poll | Row shows "Wrong" + correct answer, poll vote listed | Pass |
+| TC-P09 | Next quiz button | Logged in | Answer a quiz | Results page shows "Next quiz →" | Pass |
+| TC-P10 | Navigation | — | Open `/` (guest, then logged in) | Links to Polls, Quizzes, Leaderboard; "My answers" after login | Pass |
+| TC-P11 | Deleted sample stays deleted | Admin deleted a seeded quiz | Restart app | Quiz is not re-created | Pass |
+| TC-P12 | 6 option fields | Admin | Open create form | 6 option inputs | Pass |
 
 ---
 

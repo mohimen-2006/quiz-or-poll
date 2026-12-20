@@ -26,6 +26,11 @@
   {% if poll.is_quiz and not reveal %}
     <p class="muted small">Answer the quiz to see the correct answer.</p>
   {% endif %}
-  <p><a href="{{ url_for('polls.index') }}">← Back</a></p>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('polls.quizzes_page' if poll.is_quiz else 'polls.polls_page') }}">← Back to {{ 'quizzes' if poll.is_quiz else 'polls' }}</a>
+    {% if next_item %}
+      <a class="btn" data-testid="next" href="{{ url_for('polls.vote', poll_id=next_item.id) }}">Next {{ 'quiz' if poll.is_quiz else 'poll' }} →</a>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

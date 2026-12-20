@@ -150,6 +150,15 @@ On first start the app creates:
 - admin user `admin / admin123` (override with `ADMIN_USERNAME`, `ADMIN_PASSWORD`)
 - 2 sample polls: "Which deployment method do you prefer?" and "Best database for small web apps?"
 - 2 sample quizzes (v1.1): Kubernetes Deployment question and Docker Volume question
+- v1.2 batch (`app/seed_data.py`): 10 more polls + 14 more quizzes → **12 polls, 16 quizzes** in total.
+  Added once to new *and* existing databases; the batch name is stored in `seed_batches`
+  so deleted sample questions are not re-created on restart.
+
+### Table `seed_batches` (v1.2)
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| name | VARCHAR(50) | PRIMARY KEY | Name of a seed batch already applied, e.g. `v1.2-more-questions` |
+| applied_at | TIMESTAMPTZ | NOT NULL, default now | When it was applied |
 
 ## 8. Useful DB commands
 ```bash

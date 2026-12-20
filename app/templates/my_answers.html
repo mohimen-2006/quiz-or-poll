@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My answers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My answers</h1>
+  <span class="muted small">{{ remaining }} question{{ '' if remaining == 1 else 's' }} left to answer</span>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ quiz_votes|length }}</span><span class="muted small">quizzes answered</span></div>
+  <div class="stat"><span class="stat-num" data-testid="my-correct">{{ correct }}</span><span class="muted small">correct</span></div>
+  <div class="stat"><span class="stat-num">{{ quiz_votes|length - correct }}</span><span class="muted small">wrong</span></div>
+  <div class="stat"><span class="stat-num">{{ poll_votes|length }}</span><span class="muted small">polls voted</span></div>
+</div>
+
+<section class="card">
+  <h2>Quizzes</h2>
+  {% if not quiz_votes %}
+    <p class="muted small">You haven't answered any quiz yet. <a href="{{ url_for('polls.quizzes_page') }}">Go to quizzes</a></p>
+  {% else %}
+  <table class="table">
+    <thead><tr><th>Question</th><th>Your answer</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for v in quiz_votes %}
+      <tr>
+        <td><a href="{{ url_for('polls.results', poll_id=v.poll.id) }}">{{ v.poll.question }}</a></td>
+        <td>{{ v.option.text }}</td>
+        <td>{% if v.option.is_correct %}<span class="ok">✓ Correct</span>{% else %}<span class="bad">✗ Wrong</span>
+            <div class="muted small">Answer: {{ v.poll.correct_option.text if v.poll.correct_option else '—' }}</div>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>Polls</h2>
+  {% if not poll_votes %}
+    <p class="muted small">You haven't voted on any poll yet. <a href="{{ url_for('polls.polls_page') }}">Go to polls</a></p>
+  {% else %}
+  <table class="table">
+    <thead><tr><th>Question</th><th>Your vote</th></tr></thead>
+    <tbody>
+    {% for v in poll_votes %}
+      <tr><td><a href="{{ url_for('polls.results', poll_id=v.poll.id) }}">{{ v.poll.question }}</a></td><td>{{ v.option.text }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

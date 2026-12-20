@@ -2,21 +2,93 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from sqlalchemy.exc import IntegrityError
 
 from .auth import admin_required, login_required
-from .models import Option, Poll, Vote, db
+from .models import Option, Poll, User, Vote, db
 
 bp = Blueprint("polls", __name__)
 
 
-@bp.get("/")
-def index():
-    polls = Poll.query.filter_by(is_active=True).order_by(Poll.created_at.desc()).all()
+def _active(kind=None):
+    q = Poll.query.filter_by(is_active=True)
+    if kind:
+        q = q.filter_by(kind=kind)
+    return q.order_by(Poll.created_at.desc(), Poll.id.desc()).all()
+
+
+def _my_progress():
+    """(set of poll ids the user answered, quiz score tuple or None)."""
     voted_ids, score = set(), None
     if g.user:
         voted_ids = {v.poll_id for v in g.user.votes}
         quiz_votes = [v for v in g.user.votes if v.poll.is_quiz]
         if quiz_votes:
             score = (sum(1 for v in quiz_votes if v.option.is_correct), len(quiz_votes))
+    return voted_ids, score
+
+
+def _next_unanswered(kind, voted_ids, exclude=None):
+    for p in sorted(_active(kind), key=lambda p: p.id):
+        if p.id not in voted_ids and p.id != exclude:
+            return p
+    return None
+
+
+@bp.get("/")
+def index():
+    polls = _active()
+    voted_ids, score = _my_progress()
     return render_template("index.html", polls=polls, voted_ids=voted_ids, score=score)
+
+
+@bp.get("/polls")
+def polls_page():
+    """v1.2 page: polls only."""
+    polls = _active("poll")
+    voted_ids, _ = _my_progress()
+    done = sum(1 for p in polls if p.id in voted_ids)
+    total_votes = sum(len(p.votes) for p in polls)
+    nxt = _next_unanswered("poll", voted_ids) if g.user else None
+    return render_template("polls_page.html", polls=polls, voted_ids=voted_ids,
+                           done=done, total_votes=total_votes, next_poll=nxt)
+
+
+@bp.get("/quizzes")
+def quizzes_page():
+    """v1.2 page: quizzes only, with progress and score."""
+    quizzes = _active("quiz")
+    voted_ids, score = _my_progress()
+    done = sum(1 for q in quizzes if q.id in voted_ids)
+    nxt = _next_unanswered("quiz", voted_ids) if g.user else None
+    return render_template("quizzes_page.html", polls=quizzes, voted_ids=voted_ids,
+                           score=score, done=done, next_quiz=nxt)
+
+
+@bp.get("/leaderboard")
+def leaderboard():
+    """v1.2 page: users ranked by correct quiz answers."""
+    rows = []
+    for user in User.query.all():
+        answers = [v for v in user.votes if v.poll.is_quiz]
+        if not answers:
+            continue
+        correct = sum(1 for v in answers if v.option.is_correct)
+        rows.append({"username": user.username, "correct": correct, "answered": len(answers),
+                     "accuracy": round(correct * 100 / len(answers), 1)})
+    rows.sort(key=lambda r: (-r["correct"], -r["accuracy"], r["username"].lower()))
+    total_quizzes = Poll.query.filter_by(kind="quiz", is_active=True).count()
+    return render_template("leaderboard.html", rows=rows, total_quizzes=total_quizzes)
+
+
+@bp.get("/me")
+@login_required
+def my_answers():
+    """v1.2 page: the logged-in user's answer history."""
+    votes = sorted(g.user.votes, key=lambda v: v.voted_at, reverse=True)
+    quiz_votes = [v for v in votes if v.poll.is_quiz]
+    poll_votes = [v for v in votes if not v.poll.is_quiz]
+    correct = sum(1 for v in quiz_votes if v.option.is_correct)
+    remaining = Poll.query.filter_by(is_active=True).count() - len(votes)
+    return render_template("my_answers.html", quiz_votes=quiz_votes, poll_votes=poll_votes,
+                           correct=correct, remaining=max(remaining, 0))
 
 
 @bp.route("/poll/<int:poll_id>", methods=["GET", "POST"])
@@ -61,7 +133,12 @@ def results(poll_id):
     if g.user:
         v = Vote.query.filter_by(user_id=g.user.id, poll_id=poll.id).first()
         my_vote = v.option_id if v else None
-    return render_template("results.html", poll=poll, rows=rows, total=total, my_vote=my_vote)
+    next_item = None
+    if g.user and my_vote:
+        voted_ids, _ = _my_progress()
+        next_item = _next_unanswered(poll.kind, voted_ids, exclude=poll.id)
+    return render_template("results.html", poll=poll, rows=rows, total=total, my_vote=my_vote,
+                           next_item=next_item)
 
 
 @bp.route("/admin/polls/new", methods=["GET", "POST"])

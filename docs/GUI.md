@@ -27,6 +27,9 @@ and the same image works on VM, Docker and Kubernetes.
 | Vote ![](screenshots/05_vote.png) | Results ![](screenshots/06_results.png) |
 | Admin – create poll / quiz ![](screenshots/07_admin_create_poll.png) | Quiz question ![](screenshots/08_quiz_answer.png) |
 | Quiz – wrong answer ![](screenshots/09_quiz_wrong.png) | Quiz – correct answer ![](screenshots/10_quiz_correct.png) |
+| Polls page (v1.2) ![](screenshots/11_polls_page.png) | Quizzes page (v1.2) ![](screenshots/12_quizzes_page.png) |
+| Leaderboard (v1.2) ![](screenshots/13_leaderboard.png) | My answers (v1.2) ![](screenshots/14_my_answers.png) |
+| Next quiz button (v1.2) ![](screenshots/15_next_quiz.png) | |
 
 ## Navigation flow
 
@@ -38,4 +41,9 @@ flowchart LR
     B -->|Results| D
     B -->|admin: + New poll| E[Create poll] --> B
     B -->|Log out| A
+    B --> P[Polls page] -->|Vote on next poll| C
+    B --> Q[Quizzes page] -->|Start / Continue quiz| C
+    D -->|Next quiz| C
+    B --> L[Leaderboard]
+    B --> M[My answers] --> D
 ```

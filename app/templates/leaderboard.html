@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Leaderboard 🏆</h1>
+  <p class="muted small">Ranked by correct quiz answers, then accuracy. {{ total_quizzes }} quizzes available.</p>
+  {% if not rows %}
+    <p class="muted" data-testid="empty-board">No one has answered a quiz yet. <a href="{{ url_for('polls.quizzes_page') }}">Be the first!</a></p>
+  {% else %}
+  <table class="table">
+    <thead><tr><th>#</th><th>User</th><th>Correct</th><th>Answered</th><th>Accuracy</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'me' if current_user and r.username == current_user.username }}">
+        <td class="rank">{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}</td>
+        <td>{{ r.username }}{% if current_user and r.username == current_user.username %} <span class="muted small">(you)</span>{% endif %}</td>
+        <td><strong>{{ r.correct }}</strong></td>
+        <td>{{ r.answered }} / {{ total_quizzes }}</td>
+        <td>
+          <div class="mini-bar"><div class="fill" style="width: {{ r.accuracy }}%"></div></div>
+          <span class="num small">{{ r.accuracy }}%</span>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

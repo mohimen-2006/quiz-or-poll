@@ -10,9 +10,14 @@
   <header class="topbar">
     <a class="brand" href="{{ url_for('polls.index') }}">Quick<span>Poll</span></a>
     <nav>
-      <a href="{{ url_for('polls.index') }}">Polls</a>
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('polls.index') }}" class="{{ 'active' if ep == 'polls.index' }}">Home</a>
+      <a href="{{ url_for('polls.polls_page') }}" class="{{ 'active' if ep == 'polls.polls_page' }}">Polls</a>
+      <a href="{{ url_for('polls.quizzes_page') }}" class="{{ 'active' if ep == 'polls.quizzes_page' }}">Quizzes</a>
+      <a href="{{ url_for('polls.leaderboard') }}" class="{{ 'active' if ep == 'polls.leaderboard' }}">Leaderboard</a>
       {% if current_user %}
-        {% if current_user.is_admin %}<a href="{{ url_for('polls.create_poll') }}">+ New poll / quiz</a>{% endif %}
+        <a href="{{ url_for('polls.my_answers') }}" class="{{ 'active' if ep == 'polls.my_answers' }}">My answers</a>
+        {% if current_user.is_admin %}<a href="{{ url_for('polls.create_poll') }}">+ New</a>{% endif %}
         <span class="who" data-testid="whoami">{{ current_user.username }}{% if current_user.is_admin %} · admin{% endif %}</span>
         <a class="btn btn-ghost" href="{{ url_for('auth.logout') }}">Log out</a>
       {% else %}
