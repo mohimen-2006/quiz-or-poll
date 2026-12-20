@@ -17,7 +17,7 @@
 
     <label>Options <span class="muted small">(at least 2, empty ones are ignored)</span></label>
     <p class="muted small quiz-hint">For a quiz, tick the circle next to the correct answer.</p>
-    {% for i in range(5) %}
+    {% for i in range(6) %}
     <div class="opt-row">
       <input type="radio" name="correct" value="{{ i }}" title="Correct answer (quiz only)"
              {% if correct == i %}checked{% endif %}>

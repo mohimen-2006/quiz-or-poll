@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Polls{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Polls</h1>
+    <p class="muted small">Opinion questions — no right or wrong answer. See what everyone thinks.</p>
+  </div>
+  {% if next_poll %}
+    <a class="btn" href="{{ url_for('polls.vote', poll_id=next_poll.id) }}">Vote on next poll →</a>
+  {% endif %}
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num" data-testid="poll-count">{{ polls|length }}</span><span class="muted small">polls</span></div>
+  <div class="stat"><span class="stat-num">{{ total_votes }}</span><span class="muted small">votes in total</span></div>
+  {% if current_user %}
+  <div class="stat"><span class="stat-num" data-testid="polls-done">{{ done }} / {{ polls|length }}</span><span class="muted small">you voted on</span></div>
+  {% endif %}
+</div>
+{% if current_user and polls %}
+  <div class="progress"><div class="progress-fill" style="width: {{ (done * 100 / polls|length)|round(0) }}%"></div></div>
+{% endif %}
+
+{% if not polls %}<p class="muted">No polls yet.</p>{% endif %}
+<div class="grid">
+  {% for p in polls %}{% include "_poll_card.html" %}{% endfor %}
+</div>
+{% endblock %}

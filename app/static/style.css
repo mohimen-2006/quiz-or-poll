@@ -79,3 +79,27 @@ input:focus { outline: 2px solid var(--primary); border-color: transparent; }
 .result.wrong .fill { background: var(--err); }
 .result.mine:not(.correct):not(.wrong) .fill { background: var(--ok); }
 .result.mine.correct .fill, .result.correct .fill { background: var(--ok); }
+
+/* ---- v1.2 new pages ---- */
+.topbar nav a.active { font-weight: 700; color: var(--text); border-bottom: 2px solid var(--primary); padding-bottom: 2px; }
+.topbar nav a.btn.active { border-bottom: 0; }
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 12px 18px; display: flex; flex-direction: column; min-width: 120px; }
+.stat-num { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.progress { height: 10px; background: #eceef4; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+.progress-fill { height: 100%; background: var(--info); border-radius: 99px; transition: width .4s; }
+.progress-fill.quiz { background: #e8890c; }
+.table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.table tr.me { background: #eef1fb; }
+.rank { font-size: 1.1rem; width: 40px; }
+.mini-bar { display: inline-block; width: 90px; height: 8px; background: #eceef4; border-radius: 99px;
+            overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.mini-bar .fill { background: var(--ok); }
+.bad { color: var(--err); font-weight: 600; }
+@media (max-width: 760px) {
+  .topbar { flex-direction: column; gap: 10px; }
+  .topbar nav { flex-wrap: wrap; justify-content: center; gap: 10px; }
+}

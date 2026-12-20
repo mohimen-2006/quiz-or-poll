@@ -87,3 +87,10 @@ class Vote(db.Model):
     user = db.relationship("User", back_populates="votes")
     poll = db.relationship("Poll", back_populates="votes")
     option = db.relationship("Option", back_populates="votes")
+
+
+class SeedBatch(db.Model):
+    """Remembers which sample-content batches were already added (v1.2)."""
+    __tablename__ = "seed_batches"
+    name = db.Column(db.String(50), primary_key=True)
+    applied_at = db.Column(db.DateTime, default=utcnow, nullable=False)

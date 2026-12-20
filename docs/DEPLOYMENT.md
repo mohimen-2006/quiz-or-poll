@@ -67,7 +67,7 @@ open http://localhost:8080
 ```bash
 minikube start --cpus=2 --memory=4096
 eval $(minikube docker-env)              # Windows PowerShell: minikube docker-env | Invoke-Expression
-docker build -t quickpoll:1.1 .          # build the image INSIDE minikube
+docker build -t quickpoll:1.2 .          # build the image INSIDE minikube
 
 kubectl apply -f k8s/00-namespace.yaml
 kubectl apply -f k8s/01-config.yaml
@@ -150,3 +150,20 @@ so **old users, polls and votes are kept**.
 | Kubernetes | `eval $(minikube docker-env) && docker build -t quickpoll:1.1 . && kubectl apply -f k8s/03-app.yaml` |
 
 Check: `curl http://127.0.0.1/healthz` (VM) → `"status":"ok"`, and the home page shows **QUIZ** tags.
+
+---
+
+## Upgrading v1.1 → v1.2 (new pages + more questions)
+
+Only the application code changed. On start the app creates one small new table (`seed_batches`)
+and adds the 10 new polls and 14 new quizzes **once** — old users, polls and votes are kept,
+and questions you delete later are not added back.
+
+| Stage | Command |
+|---|---|
+| VM (VMware / VirtualBox) | `sudo cp -r app /opt/quizapp/ && sudo chown -R quizapp:quizapp /opt/quizapp && sudo systemctl restart quizapp` |
+| Docker | `sudo docker compose up -d --build` |
+| Kubernetes | `eval $(minikube docker-env) && docker build -t quickpoll:1.2 . && kubectl apply -f k8s/03-app.yaml` |
+
+Fresh VM install: same as Stage 1 — `sudo bash deploy/vm/setup_app_vm.sh`.
+Check: open `http://<vm-ip>/quizzes` → "16 quizzes", `http://<vm-ip>/polls` → "12 polls".

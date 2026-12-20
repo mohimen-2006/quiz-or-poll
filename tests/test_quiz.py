@@ -1,7 +1,7 @@
-"""Quiz mode test cases (TC-Q01 .. TC-Q10) - added in v1.1."""
+"""Quiz mode test cases (TC-Q01 .. TC-Q11) - added in v1.1, counts updated in v1.2."""
 import sqlite3
 
-from app import create_app
+from app import create_app, seed_data
 from app.models import Option, Poll, db
 from tests.conftest import login
 
@@ -17,7 +17,7 @@ def _quiz(app):
 def test_TC_Q01_sample_quizzes_seeded(app, client):
     with app.app_context():
         quizzes = Poll.query.filter_by(kind="quiz").all()
-        assert len(quizzes) == 2
+        assert len(quizzes) == 16   # 2 (v1.1) + 14 (v1.2)
         assert all(sum(o.is_correct for o in q.options) == 1 for q in quizzes)
     r = client.get("/")
     assert b"tag-quiz" in r.data and b"tag-poll" in r.data
@@ -50,7 +50,7 @@ def test_TC_Q04_answer_hidden_before_answering(app, client):
 def test_TC_Q05_score_on_home_page(app, client):
     with app.app_context():
         quizzes = Poll.query.filter_by(kind="quiz").order_by(Poll.id).all()
-        q1, q2 = quizzes
+        q1, q2 = quizzes[:2]
         a1 = next(o.id for o in q1.options if o.is_correct)
         a2 = next(o.id for o in q2.options if not o.is_correct)
     login(client)
@@ -129,5 +129,7 @@ def test_TC_Q11_upgrade_v10_database(tmp_path):
         old = db.session.get(Poll, 1)
         assert old.question == "Old poll from v1.0" and old.kind == "poll"
         assert all(o.is_correct is False for o in old.options)
-        assert Poll.query.filter_by(kind="quiz").count() == 2   # quizzes seeded
-        assert Option.query.count() == 2 + 8
+        assert Poll.query.filter_by(kind="quiz").count() == 16  # 2 + 14 quizzes seeded
+        assert Poll.query.filter_by(kind="poll").count() == 11  # old poll + 10 (v1.2)
+        v12 = sum(len(o) for _, o in seed_data.V12_POLLS) + sum(len(o) for _, o, _ in seed_data.V12_QUIZZES)
+        assert Option.query.count() == 2 + 8 + v12

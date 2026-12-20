@@ -1,4 +1,4 @@
-# QuickPoll — Quiz / Poll Web App (v1.1)
+# QuickPoll — Quiz / Poll Web App (v1.2)
 
 A lightweight web app where users log in, answer short polls and see aggregated results,
 deployed in 4 stages: **VM → Docker → Kubernetes → Hybrid**.
@@ -10,7 +10,9 @@ deployed in 4 stages: **VM → Docker → Kubernetes → Hybrid**.
 - Two question types: **Poll** (opinion) and **Quiz** (one correct answer, instant feedback, personal score)
 - Vote once per poll/quiz (enforced by a DB UNIQUE constraint)
 - Live aggregated results: count, percentage, bar chart
-- Admin: create polls or quizzes, delete them
+- Admin: create polls or quizzes (up to 6 options), delete them
+- **v1.2 pages:** Polls page, Quizzes page (progress + score), Leaderboard, My answers
+- **v1.2 content:** 12 sample polls + 16 sample quizzes, "Next quiz →" button after answering
 - `/healthz` endpoint (app + DB) for Kubernetes probes
 - Footer shows which host/pod served the request (to demo load balancing)
 
@@ -22,10 +24,11 @@ quiz-poll-app/
 │   ├── config.py           # env-var based config (DB_HOST, ...)
 │   ├── models.py           # User, Poll, Option, Vote
 │   ├── auth.py             # register / login / logout
-│   ├── polls.py            # list, vote, results, admin
+│   ├── polls.py            # home, polls, quizzes, leaderboard, my answers, vote, results, admin
+│   ├── seed_data.py        # sample polls & quizzes (v1.2)
 │   ├── templates/          # GUI (Jinja2)
 │   └── static/style.css
-├── tests/                  # 40 pytest tests (login + system + quiz)
+├── tests/                  # 52 pytest tests (login + system + quiz + pages)
 ├── db/schema.sql           # PostgreSQL schema
 ├── deploy/vm/              # Stage 1 + Stage 4 DB VM scripts, nginx, systemd
 ├── Dockerfile
@@ -46,7 +49,7 @@ quiz-poll-app/
 ```bash
 pip install -r requirements.txt
 python wsgi.py                 # http://localhost:5000  — admin / admin123
-python -m pytest -v            # 40 passed
+python -m pytest -v            # 52 passed
 docker compose up -d --build   # http://localhost:8080
 ```
 See **docs/DEPLOYMENT.md** for the VM, Kubernetes and Hybrid stages.
@@ -61,3 +64,14 @@ See **docs/DEPLOYMENT.md** for the VM, Kubernetes and Hybrid stages.
 | `DATABASE_URL` | — | Full SQLAlchemy URL (overrides the above) |
 | `SECRET_KEY` | dev value | Session signing key — change in production |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | admin / admin123 | Seeded admin account |
+
+## Pages (v1.2)
+| URL | Page | Login |
+|---|---|---|
+| `/` | Home — all polls & quizzes | no |
+| `/polls` | Polls only, vote count, your progress, "Vote on next poll" | no |
+| `/quizzes` | Quizzes only, progress bar, score, accuracy, "Start / Continue quiz" | no |
+| `/leaderboard` | Users ranked by correct quiz answers, then accuracy | no |
+| `/me` | My answers — every quiz (right / wrong + correct answer) and poll vote | yes |
+| `/poll/<id>` · `/poll/<id>/results` | Vote / results (+ "Next quiz →") | vote: yes |
+| `/admin/polls/new` | Create poll or quiz | admin |
