@@ -27,7 +27,7 @@ ports:
     port: 5432
     protocol: TCP
 endpoints:
-  - addresses: ["192.168.56.10"]
+  - addresses: ["192.168.49.1"]
 ---
 # Point the app at the VM instead of the in-cluster postgres
 apiVersion: v1
@@ -38,4 +38,4 @@ metadata:
 data:
   DB_HOST: vm-postgres
   DB_PORT: "5432"
-  DB_NAME: quizdb
+  DB_NAME: quickpolldb

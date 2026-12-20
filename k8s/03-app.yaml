@@ -4,7 +4,7 @@ metadata:
   name: quickpoll-web
   namespace: quickpoll
 spec:
-  replicas: 3                         # multiple replicas -> scaling + self-healing
+  replicas: 2                         # multiple replicas -> scaling + self-healing
   selector:
     matchLabels: { app: quickpoll-web }
   strategy:
